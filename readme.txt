@@ -7,7 +7,6 @@ Requires PHP: 8.1
 Stable tag: 0.1.0
 License: GPL-2.0+
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
-Requires Plugins: pazienza-core
 WC requires at least: 8.0
 WC tested up to: 9.x
 
@@ -16,6 +15,8 @@ Connect WooCommerce to Pazienza: automatically sync customers and orders, genera
 == Description ==
 
 **Pazienza for WooCommerce** connects your WooCommerce store to [Pazienza](https://www.pazienza.app) — the management platform for Italian professionals and small businesses.
+
+GitHub: [https://github.com/PazienzaApp/pazienza-woocommerce](https://github.com/PazienzaApp/pazienza-woocommerce)
 
 Every completed order is synced automatically: the customer is created or updated in Pazienza, and from the order screen you can generate an electronic invoice (XML SDI format) with a single click.
 
