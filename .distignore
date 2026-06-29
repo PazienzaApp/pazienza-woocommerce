@@ -3,4 +3,5 @@
 .distignore
 .github
 .wordpress-org
+README.md
 block-checkout/node_modules
