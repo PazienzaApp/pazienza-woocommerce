@@ -1,5 +1,6 @@
 .git
 .gitignore
 .distignore
+.github
 .wordpress-org
 block-checkout/node_modules
