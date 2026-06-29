@@ -10,7 +10,29 @@ class Pazienza_WC_Order_Meta_Box
 {
     public function register(): void
     {
-        add_action('add_meta_boxes', [$this, 'add_meta_box']);
+        add_action('add_meta_boxes',       [$this, 'add_meta_box']);
+        add_action('admin_enqueue_scripts', [$this, 'enqueue_assets']);
+    }
+
+    public function enqueue_assets(string $hook): void
+    {
+        $order_screen = wc_get_page_screen_id('shop-order');
+        if ($hook !== $order_screen && $hook !== 'post.php') {
+            return;
+        }
+        $base_url = plugin_dir_url(dirname(__DIR__));
+        wp_enqueue_script(
+            'pazienza-wc-order',
+            $base_url . 'assets/js/pazienza-wc-order.js',
+            ['jquery'],
+            PAZIENZA_WC_VERSION,
+            true
+        );
+        wp_localize_script('pazienza-wc-order', 'pazienzaWcOrderData', [
+            'inProgress'   => __('In corso…', 'pazienza-for-woocommerce'),
+            'errorGeneric' => __('Errore.', 'pazienza-for-woocommerce'),
+            'errorNetwork' => __('Errore di rete.', 'pazienza-for-woocommerce'),
+        ]);
     }
 
     public function add_meta_box(): void
@@ -178,67 +200,6 @@ class Pazienza_WC_Order_Meta_Box
             </div>
         </div>
 
-        <script>
-        (function($) {
-            // Aggiorna stato
-            $(document).on('click', '.pazienza-refresh-status', function() {
-                var $btn  = $(this),
-                    $spin = $btn.siblings('.pazienza-refresh-spinner');
-
-                $btn.prop('disabled', true);
-                $spin.addClass('is-active');
-
-                $.post(ajaxurl, {
-                    action:   'pazienza_wc_refresh_invoice_status',
-                    nonce:    $btn.data('nonce'),
-                    order_id: $btn.data('order-id')
-                }, function(r) {
-                    $spin.removeClass('is-active');
-                    $btn.prop('disabled', false);
-                    if (r.success) {
-                        $('#pazienza-invoice-status-' + $btn.data('order-id'))
-                            .text(r.data.statusLabel)
-                            .css('color', r.data.statusColor);
-                    }
-                }).fail(function() {
-                    $spin.removeClass('is-active');
-                    $btn.prop('disabled', false);
-                });
-            });
-
-            // Bottoni azione fattura
-            $(document).on('click', '.pazienza-invoice-action', function() {
-                var $btn      = $(this),
-                    orderId   = $btn.data('order-id'),
-                    $feedback = $('#pazienza-action-feedback-' + orderId),
-                    $section  = $btn.closest('div[style]');
-
-                $section.find('.pazienza-invoice-action, a.button').prop('disabled', true);
-                $feedback.text('<?php echo esc_js(__('In corso…', 'pazienza-for-woocommerce')); ?>').css('color', '#646970');
-
-                $.post(ajaxurl, {
-                    action:   $btn.data('wp-action'),
-                    nonce:    $btn.data('nonce'),
-                    order_id: orderId
-                }, function(r) {
-                    if (r.success) {
-                        $feedback.css('color', '#007017').text(r.data.message || '✓');
-                        if (r.data.reload) {
-                            setTimeout(function() { location.reload(); }, 1200);
-                        } else {
-                            $section.find('.pazienza-invoice-action, a.button').prop('disabled', false);
-                        }
-                    } else {
-                        $feedback.css('color', '#d63638').text(r.data || '<?php echo esc_js(__('Errore.', 'pazienza-for-woocommerce')); ?>');
-                        $section.find('.pazienza-invoice-action, a.button').prop('disabled', false);
-                    }
-                }).fail(function() {
-                    $feedback.css('color', '#d63638').text('<?php echo esc_js(__('Errore di rete.', 'pazienza-for-woocommerce')); ?>');
-                    $section.find('.pazienza-invoice-action, a.button').prop('disabled', false);
-                });
-            });
-        })(jQuery);
-        </script>
         <?php
     }
 

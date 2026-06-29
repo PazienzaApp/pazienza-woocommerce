@@ -18,6 +18,21 @@ class Pazienza_WC_My_Account
         add_action('init',                                                 [$this, 'add_endpoint'], 0);
         add_filter('woocommerce_account_menu_items',                      [$this, 'add_menu_item']);
         add_action('woocommerce_account_' . self::ENDPOINT . '_endpoint', [$this, 'render']);
+        add_action('wp_enqueue_scripts',                                   [$this, 'enqueue_assets']);
+    }
+
+    public function enqueue_assets(): void
+    {
+        if (!is_account_page()) {
+            return;
+        }
+        wp_enqueue_script(
+            'pazienza-wc-my-account',
+            plugin_dir_url(dirname(__DIR__)) . 'assets/js/pazienza-wc-my-account.js',
+            [],
+            PAZIENZA_WC_VERSION,
+            true
+        );
     }
 
     public function add_endpoint(): void
@@ -142,18 +157,6 @@ class Pazienza_WC_My_Account
             </p>
         </form>
 
-        <script>
-        (function() {
-            var sel  = document.getElementById('pazienza_customer_type');
-            var vatR = document.querySelector('.pazienza-vat-row');
-            if (!sel || !vatR) return;
-            function update() {
-                vatR.style.display = (sel.value === 'person') ? 'none' : '';
-            }
-            sel.addEventListener('change', update);
-            update();
-        })();
-        </script>
         <?php
     }
 

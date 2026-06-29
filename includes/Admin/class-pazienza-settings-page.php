@@ -14,6 +14,34 @@ class Pazienza_WC_Settings_Page
     {
         $this->store = new Pazienza_WC_Token_Store();
         $this->oauth = new Pazienza_WC_OAuth($this->store);
+        add_action('admin_enqueue_scripts', [$this, 'enqueue_assets']);
+    }
+
+    public function enqueue_assets(string $hook): void
+    {
+        if (!str_contains($hook, 'pazienza-settings')) {
+            return;
+        }
+        $base_url = plugin_dir_url(dirname(__DIR__));
+        wp_enqueue_style(
+            'pazienza-wc-admin',
+            $base_url . 'assets/css/pazienza-wc-admin.css',
+            [],
+            PAZIENZA_WC_VERSION
+        );
+        wp_enqueue_script(
+            'pazienza-wc-settings',
+            $base_url . 'assets/js/pazienza-wc-settings.js',
+            ['jquery'],
+            PAZIENZA_WC_VERSION,
+            true
+        );
+        wp_localize_script('pazienza-wc-settings', 'pazienzaWcSettingsData', [
+            'nonceImportCompany' => wp_create_nonce('pazienza_wc_import_company'),
+            'nonceImportRates'   => wp_create_nonce('pazienza_wc_import_rates'),
+            'errorImport'        => __('Errore durante l\'importazione.', 'pazienza-for-woocommerce'),
+            'errorNetwork'       => __('Errore di rete.', 'pazienza-for-woocommerce'),
+        ]);
     }
 
     public function register_menu(): void
@@ -164,7 +192,6 @@ class Pazienza_WC_Settings_Page
             $current_tab = 'connection';
         }
 
-        $this->render_styles();
         ?>
         <div class="wrap pazienza-wrap">
             <h1 class="pazienza-page-title">
@@ -211,53 +238,6 @@ class Pazienza_WC_Settings_Page
                 ?>
             </div>
         </div>
-        <?php
-    }
-
-    // ── Stili ─────────────────────────────────────────────────────────────────
-
-    private function render_styles(): void
-    {
-        ?>
-        <style>
-        .pazienza-wrap { max-width: 900px; }
-        .pazienza-page-title { display: flex; align-items: center; }
-        .pazienza-badge {
-            font-size: 12px; font-weight: 500; border-radius: 4px;
-            padding: 3px 10px; vertical-align: middle; margin-left: 10px;
-        }
-        .pazienza-badge-ok  { background: #edfaef; color: #007017; border: 1px solid #007017; }
-        .pazienza-badge-err { background: #fff0f0; color: #d63638; border: 1px solid #d63638; }
-        .pazienza-tab-nav { margin-bottom: 0 !important; }
-        .pazienza-panel {
-            background: #fff;
-            border: 1px solid #c3c4c7;
-            border-top: none;
-            padding: 28px 32px;
-            box-sizing: border-box;
-        }
-        .pazienza-section { margin-bottom: 32px; }
-        .pazienza-section:last-child { margin-bottom: 0; }
-        .pazienza-section h2 { margin-top: 0; padding-top: 0; font-size: 1.1em; color: #1d2327; border-bottom: 1px solid #f0f0f1; padding-bottom: 10px; }
-        .pazienza-section h3 { font-size: 1em; margin-bottom: 8px; }
-        .pazienza-import-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-        .pazienza-source-badge {
-            display: inline-block; font-size: 11px; font-weight: 500;
-            border-radius: 3px; padding: 2px 8px; vertical-align: middle;
-        }
-        .pazienza-source-accountant { background: #e8f5e9; color: #1b5e20; border: 1px solid #4caf50; }
-        .pazienza-source-default    { background: #e3f2fd; color: #0d47a1; border: 1px solid #1976d2; }
-        .pazienza-status-row { display: flex; align-items: center; gap: 24px; padding: 16px 20px; border: 1px solid #c3c4c7; border-radius: 4px; background: #f9f9f9; margin-bottom: 20px; }
-        .pazienza-status-indicator { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
-        .pazienza-status-indicator.ok  { color: #007017; }
-        .pazienza-status-indicator.err { color: #d63638; }
-        .pazienza-server-label { font-size: 12px; color: #646970; }
-        .pazienza-server-label code { font-size: 12px; }
-        .pazienza-preview-box {
-            background: #f9f9f9; border: 1px solid #ddd; border-radius: 3px;
-            padding: 10px 14px; font-size: 13px; line-height: 1.6; max-width: 600px;
-        }
-        </style>
         <?php
     }
 
@@ -449,32 +429,6 @@ class Pazienza_WC_Settings_Page
                     </tr>
                 </table>
 
-                <script>
-                (function($){
-                    $('#pazienza_import_company').on('click', function(){
-                        var $btn = $(this), $spin = $('#pazienza_import_company_spinner'), $res = $('#pazienza_import_company_result');
-                        $btn.prop('disabled', true);
-                        $spin.addClass('is-active');
-                        $res.text('');
-                        $.post(ajaxurl, {
-                            action: 'pazienza_wc_import_company',
-                            nonce:  '<?php echo esc_js(wp_create_nonce('pazienza_wc_import_company')); ?>'
-                        }, function(r){
-                            $spin.removeClass('is-active');
-                            $btn.prop('disabled', false);
-                            if (r.success) {
-                                $res.css('color', '#007017').text(r.data.message);
-                            } else {
-                                $res.css('color', '#d63638').text(r.data || '<?php esc_js(__('Errore durante l\'importazione.', 'pazienza-for-woocommerce')); ?>');
-                            }
-                        }).fail(function(){
-                            $spin.removeClass('is-active');
-                            $btn.prop('disabled', false);
-                            $res.css('color', '#d63638').text('<?php esc_js(__('Errore di rete.', 'pazienza-for-woocommerce')); ?>');
-                        });
-                    });
-                })(jQuery);
-                </script>
             <?php endif; ?>
         </div>
         <?php
@@ -568,33 +522,6 @@ class Pazienza_WC_Settings_Page
                     <?php endif; ?>
                 </div>
 
-                <script>
-                (function($){
-                    $('#pazienza_import_rates').on('click', function(){
-                        var $btn = $(this), $spin = $('#pazienza_import_spinner'), $res = $('#pazienza_import_result');
-                        $btn.prop('disabled', true);
-                        $spin.addClass('is-active');
-                        $res.text('');
-                        $.post(ajaxurl, {
-                            action: 'pazienza_wc_import_tax_rates',
-                            nonce:  '<?php echo esc_js(wp_create_nonce('pazienza_wc_import_rates')); ?>'
-                        }, function(r){
-                            $spin.removeClass('is-active');
-                            $btn.prop('disabled', false);
-                            if (r.success) {
-                                $res.css('color', '#007017').text(r.data.message);
-                                setTimeout(function(){ location.reload(); }, 1200);
-                            } else {
-                                $res.css('color', '#d63638').text(r.data || '<?php esc_js(__('Errore durante l\'importazione.', 'pazienza-for-woocommerce')); ?>');
-                            }
-                        }).fail(function(){
-                            $spin.removeClass('is-active');
-                            $btn.prop('disabled', false);
-                            $res.css('color', '#d63638').text('<?php esc_js(__('Errore di rete.', 'pazienza-for-woocommerce')); ?>');
-                        });
-                    });
-                })(jQuery);
-                </script>
             <?php endif; ?>
         </div>
 

@@ -46,6 +46,14 @@ This plugin communicates with the Pazienza Cloud API ([https://www.pazienza.app]
 
 Data transmitted includes: customer personal and fiscal data (name, address, tax code, VAT number, SDI/PEC), and order data (products, amounts, VAT). No data is shared with third parties.
 
+== Source Code ==
+
+The human-readable source code for the compiled Block Checkout component (`block-checkout/build/`) is available in the `block-checkout/src/` directory included in this plugin, and on GitHub:
+
+* Repository: https://github.com/PazienzaApp/pazienza-woocommerce
+* Block source: `block-checkout/src/`
+* Build tool: `@wordpress/scripts` (webpack). Run `npm install && npm run build` inside `block-checkout/` to regenerate the compiled files.
+
 == Installation ==
 
 1. Make sure the **Pazienza Core** plugin is installed and active.
