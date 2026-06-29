@@ -20,7 +20,7 @@ class Pazienza_WC_Order_Meta_Box
         if ($hook !== $order_screen && $hook !== 'post.php') {
             return;
         }
-        $base_url = plugin_dir_url(dirname(__DIR__));
+        $base_url = PAZIENZA_WC_PLUGIN_URL;
         wp_enqueue_script(
             'pazienza-wc-order',
             $base_url . 'assets/js/pazienza-wc-order.js',

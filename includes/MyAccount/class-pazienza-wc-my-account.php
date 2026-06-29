@@ -28,7 +28,7 @@ class Pazienza_WC_My_Account
         }
         wp_enqueue_script(
             'pazienza-wc-my-account',
-            plugin_dir_url(dirname(__DIR__)) . 'assets/js/pazienza-wc-my-account.js',
+            PAZIENZA_WC_PLUGIN_URL . 'assets/js/pazienza-wc-my-account.js',
             [],
             PAZIENZA_WC_VERSION,
             true

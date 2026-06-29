@@ -22,7 +22,7 @@ class Pazienza_WC_Settings_Page
         if (!str_contains($hook, 'pazienza-settings')) {
             return;
         }
-        $base_url = plugin_dir_url(dirname(__DIR__));
+        $base_url = PAZIENZA_WC_PLUGIN_URL;
         wp_enqueue_style(
             'pazienza-wc-admin',
             $base_url . 'assets/css/pazienza-wc-admin.css',
