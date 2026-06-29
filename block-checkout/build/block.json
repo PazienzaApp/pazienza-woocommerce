@@ -1,0 +1,27 @@
+{
+  "apiVersion": 3,
+  "name": "pazienza-for-woocommerce/checkout-fields",
+  "version": "0.1.0",
+  "title": "Pazienza Checkout Fields",
+  "category": "woocommerce",
+  "description": "Adds invoicing fields (customer type, VAT, fiscal code) to the checkout.",
+  "supports": {
+    "html": false,
+    "align": false,
+    "multiple": false,
+    "reusable": false
+  },
+  "parent": [
+    "woocommerce/checkout-contact-information-block"
+  ],
+  "attributes": {
+    "lock": {
+      "type": "object",
+      "default": {
+        "remove": true,
+        "move": true
+      }
+    }
+  },
+  "textdomain": "pazienza-for-woocommerce"
+}

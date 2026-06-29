@@ -1,0 +1,28 @@
+# Dipendenze Node
+node_modules/
+block-checkout/node_modules/
+
+# Cache build tool
+block-checkout/.cache/
+block-checkout/node_modules/.cache/
+
+# Artefatti OS
+.DS_Store
+Thumbs.db
+
+# Log
+*.log
+npm-debug.log*
+
+# ZIP di distribuzione generati localmente
+*.zip
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*~
+
+# Variabili d'ambiente locali (non committare segreti)
+.env
+.env.local
